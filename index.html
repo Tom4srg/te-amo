@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Quieres ser mi San Valentín? ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/js-confetti@latest/dist/js-confetti.browser.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #ffe4e6;
+            overflow: hidden;
+            margin: 0;
+        }
+        .bg-corazones {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: -1;
+        }
+        .corazon {
+            position: absolute; color: #fb7185; opacity: 0.6;
+            animation: flotar 10s linear infinite;
+        }
+        @keyframes flotar {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+        .card-custom {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 4px solid white;
+        }
+        #btn-no {
+            transition: all 0.2s ease-out;
+            z-index: 50;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="flex justify-center items-center h-screen px-4">
+
+    <div class="bg-corazones" id="corazones-container"></div>
+
+    <div id="game-container" class="card-custom flex justify-center items-center flex-col space-y-8 p-8 md:p-12 rounded-[2rem] shadow-2xl w-full max-w-lg text-center">
+        
+        <h1 id="titulo" class="text-3xl md:text-4xl font-bold text-rose-600 leading-tight">
+            ¿Quieres ser mi San Valentín?
+        </h1>
+        
+        <div class="relative w-full flex justify-center min-h-[200px]">
+            <img id="snoopy-img" 
+                 src="https://images.fineartamerica.com/images/artworkimages/mediumlarge/3/snoopy-love-valentines-day-pablo-romero.jpg" 
+                 alt="Snoopy" 
+                 class="w-48 md:w-56 drop-shadow-lg transition-all duration-500 rounded-lg object-contain">
+        </div>
+
+        <div id="controles" class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8 w-full justify-center items-center">
+            <button id="btn-si" class="bg-rose-500 hover:bg-rose-600 hover:scale-110 active:scale-95 transition-transform text-white font-bold py-3 px-12 rounded-full text-xl shadow-lg shadow-rose-200">
+                ¡Sí!
+            </button>
+            
+            <button id="btn-no" class="bg-gray-400 text-white font-bold py-3 px-8 rounded-full text-lg shadow-md">
+                No
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const btnSi = document.getElementById('btn-si');
+        const btnNo = document.getElementById('btn-no');
+        const img = document.getElementById('snoopy-img');
+        const titulo = document.getElementById('titulo');
+        const containerCorazones = document.getElementById('corazones-container');
+        const jsConfetti = new JSConfetti();
+
+        const respuestas = [
+            { texto: '¿Segura? 🥺', img: 'https://i.pinimg.com/474x/8c/67/af/8c67afe4aa4d55ed302c523a97a5ed6c.jpg' },
+            { texto: 'Piénsalo otra vez... 🌹', img: 'https://i.pinimg.com/736x/31/3e/f7/313ef79af1fa789800f6fc46945a6479.jpg' },
+            { texto: '¡Dime que sí! 💖', img: 'https://i.pinimg.com/originals/11/44/85/114485542f703e1e5554da0a149f1090.png' },
+            { texto: 'Te daré un dulce 🍫', img: 'https://i.pinimg.com/originals/19/cc/93/19cc9398e989230dd72691d4be59950b.jpg' }
+        ];
+
+        function crearCorazones() {
+            for (let i = 0; i < 20; i++) {
+                const corazon = document.createElement('div');
+                corazon.className = 'corazon';
+                corazon.innerHTML = '❤️';
+                corazon.style.left = Math.random() * 100 + 'vw';
+                corazon.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                corazon.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                containerCorazones.appendChild(corazon);
+            }
+        }
+        crearCorazones();
+
+        const moverBoton = () => {
+            const randomIdx = Math.floor(Math.random() * respuestas.length);
+            
+            // Cambiamos texto e imagen
+            btnNo.innerText = respuestas[randomIdx].texto;
+            img.src = respuestas[randomIdx].img;
+
+            // Esperamos un instante para que el navegador sepa el nuevo tamaño del botón
+            setTimeout(() => {
+                const padding = 30;
+                const bRect = btnNo.getBoundingClientRect();
+                
+                // Calculamos límites máximos basados en el tamaño real de la ventana y del botón
+                const maxX = window.innerWidth - bRect.width - padding;
+                const maxY = window.innerHeight - bRect.height - padding;
+
+                // Forzamos a que el botón se quede dentro de los límites visibles
+                const x = Math.max(padding, Math.random() * maxX);
+                const y = Math.max(padding, Math.random() * maxY);
+                
+                btnNo.style.position = 'fixed';
+                btnNo.style.left = `${x}px`;
+                btnNo.style.top = `${y}px`;
+            }, 50); 
+        };
+
+        btnNo.addEventListener('mouseover', moverBoton);
+        btnNo.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moverBoton();
+        });
+
+        btnSi.addEventListener('click', () => {
+            titulo.innerHTML = "¡Sabía que dirías que sí! <br> ❤️🌹✨";
+            img.src = "https://i.pinimg.com/originals/06/5d/87/065d87fcd8c3d08700ca98d8963e34dd.png?nii=t";
+            img.classList.add('scale-125');
+            document.getElementById('controles').style.display = 'none';
+
+            jsConfetti.addConfetti({
+                emojis: ['❤️', '💖', '🌹', '✨', '🐶'],
+                confettiNumber: 150,
+            });
+
+            setInterval(() => {
+                jsConfetti.addConfetti({ emojis: ['❤️'], confettiNumber: 10 });
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
